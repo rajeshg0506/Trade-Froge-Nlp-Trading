@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../api/auth";
 import "./RunningStrategies.css";
 
 const STORAGE_KEY = "running_strategies";
@@ -493,7 +494,7 @@ function RealTimeCandleChart({ symbol = "EURUSD", timeframe = "5m", activePositi
       setIsLoading(true);
       try {
         const cleanSym = String(symbol || "EURUSD").toUpperCase().replace("INDEX:", "").replace("NSE:", "").replace("FX:", "");
-        const res = await axios.get(`http://127.0.0.1:8000/api/backtesting/data/?symbol=${cleanSym}&interval=${timeframe || "5m"}`).catch(() => null);
+        const res = await axios.get(`${BASE_URL}/api/backtesting/data/?symbol=${cleanSym}&interval=${timeframe || "5m"}`).catch(() => null);
 
         let candleData = [];
         if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
@@ -1222,7 +1223,7 @@ export default function RunningStrategies() {
 
         // 1. Check Broker positions (MT5 / AngelOne) FIRST to prioritize real live trades
         const bParam = brokerKey.includes("angel") ? "angelone" : (brokerKey.includes("mt5") || brokerKey.includes("meta")) ? "mt5" : brokerKey;
-        const brokerPosRes = await axios.get(`http://127.0.0.1:8000/api/brokers/positions/?broker=${bParam}`).catch(() => null);
+        const brokerPosRes = await axios.get(`${BASE_URL}/api/brokers/positions/?broker=${bParam}`).catch(() => null);
         let rawBrokerData = Array.isArray(brokerPosRes?.data) ? brokerPosRes.data : [];
 
         if (rawBrokerData.length > 0) {
@@ -1250,7 +1251,7 @@ export default function RunningStrategies() {
 
         // 2. Check Paper positions (only if no live broker positions exist)
         if (combinedPositions.length === 0) {
-          const paperRes = await axios.get("http://127.0.0.1:8000/api/paper/positions/").catch(() => null);
+          const paperRes = await axios.get(`${BASE_URL}/api/paper/positions/`).catch(() => null);
           if (paperRes?.data && Array.isArray(paperRes.data)) {
             const normPaper = paperRes.data.map((p, idx) => ({
               id: p.id || `paper_${idx}`,
@@ -1271,7 +1272,7 @@ export default function RunningStrategies() {
         setPositions(combinedPositions);
 
         // Fetch Orders
-        const brokerOrdersRes = await axios.get(`http://127.0.0.1:8000/api/brokers/orders/?broker=${bParam}`).catch(() => null);
+        const brokerOrdersRes = await axios.get(`${BASE_URL}/api/brokers/orders/?broker=${bParam}`).catch(() => null);
         let allOrders = [];
         if (brokerOrdersRes?.data && Array.isArray(brokerOrdersRes.data)) {
           allOrders = brokerOrdersRes.data;
@@ -1413,12 +1414,12 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
     setIsPaused(nextState);
     if (nextState) {
       // Pause: stop backend execution processes
-      await axios.post("http://127.0.0.1:8000/api/deploy/stop/").catch(() => null);
+      await axios.post(`${BASE_URL}/api/deploy/stop/`).catch(() => null);
       addLog("INFO", "Strategy Paused", "Paused strategy execution and stopped backend runner process.");
     } else {
       // Resume: re-deploy active strategy if present
       if (activeStrategy) {
-        await axios.post("http://127.0.0.1:8000/api/deploy/strategy/", {
+        await axios.post(`${BASE_URL}/api/deploy/strategy/`, {
           strategy_name: activeStrategy.strategy || "Strategy",
           broker: (activeStrategy.brokerKey || activeStrategy.broker || "angelone").toLowerCase(),
           execution_mode: (activeStrategy.mode || "paper").toLowerCase(),
@@ -1437,7 +1438,7 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
     if (!confirmed) return;
 
     try {
-      await axios.post("http://127.0.0.1:8000/api/deploy/stop/").catch(() => null);
+      await axios.post(`${BASE_URL}/api/deploy/stop/`).catch(() => null);
       setIsPaused(true);
       addLog("ERROR", "Emergency Stop", "Halted strategy execution via backend manager.");
       alert("Emergency stop executed successfully.");
@@ -1451,7 +1452,7 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
     if (!confirmed) return;
 
     // Immediately stop backend strategy runners
-    await axios.post("http://127.0.0.1:8000/api/deploy/stop/").catch(() => null);
+    await axios.post(`${BASE_URL}/api/deploy/stop/`).catch(() => null);
 
     const nextList = strategies.filter((s) => (s.id ?? s.strategy) !== idToStop);
     setStrategies(nextList);
@@ -1464,7 +1465,7 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
       const nextStrat = nextList[0];
       setActiveId(nextStrat.id || nextStrat.strategy);
       // Deploy the next active strategy if available
-      await axios.post("http://127.0.0.1:8000/api/deploy/strategy/", {
+      await axios.post(`${BASE_URL}/api/deploy/strategy/`, {
         strategy_name: nextStrat.strategy || "Strategy",
         broker: (nextStrat.brokerKey || nextStrat.broker || "angelone").toLowerCase(),
         execution_mode: (nextStrat.mode || "paper").toLowerCase(),
@@ -1492,7 +1493,7 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
 
     try {
       // Place Paper Order
-      const res = await axios.post("http://127.0.0.1:8000/api/paper/order/", {
+      const res = await axios.post(`${BASE_URL}/api/paper/order/`, {
         symbol: sym,
         side: side,
         quantity: qty,
@@ -1545,10 +1546,10 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
       const bParam = (activeStrategy?.broker || "mt5").toLowerCase();
 
       // Send close request to paper position endpoint (triggers broker close_position & console log)
-      await axios.post(`http://127.0.0.1:8000/api/paper/close/${posId}/`, { symbol: sym, broker: bParam }).catch(() => null);
+      await axios.post(`${BASE_URL}/api/paper/close/${posId}/`, { symbol: sym, broker: bParam }).catch(() => null);
 
       // Send close request directly to broker close endpoint
-      await axios.post("http://127.0.0.1:8000/api/brokers/close/", { broker: bParam, order_id: posId, symbol: sym }).catch(() => null);
+      await axios.post(`${BASE_URL}/api/brokers/close/`, { broker: bParam, order_id: posId, symbol: sym }).catch(() => null);
 
       // Record closed position details for the Live Order Book & Executions table
       if (posToClose) {
@@ -1643,7 +1644,7 @@ const getBrokerDisplayName = (strategy, activeBrokerKey) => {
     if (!confirmed) return;
 
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/brokers/auto-trade/", {
+      const res = await axios.post(`${BASE_URL}/api/brokers/auto-trade/`, {
         broker: bParam,
         symbol: sym,
         count: 2

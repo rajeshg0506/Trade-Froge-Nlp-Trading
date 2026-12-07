@@ -175,6 +175,7 @@ npm install
 Create `frontend/.env` from `frontend/.env.example`:
 
 ```env
+REACT_APP_API_URL=http://127.0.0.1:8000
 REACT_APP_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
@@ -184,7 +185,33 @@ Start the React development server:
 npm start
 ```
 
-The frontend runs at `http://localhost:3000` and communicates with `http://127.0.0.1:8000`.
+The frontend runs at `http://localhost:3000` and communicates with `REACT_APP_API_URL` (defaulting to `http://127.0.0.1:8000`).
+
+---
+
+## Deploying to Vercel (Frontend) + Backend Host
+
+The React frontend is configured for **Vercel** via `frontend/vercel.json` (SPA routing rewrites) and `REACT_APP_API_URL`. Because the Django backend spawns background trading subprocesses (`run_strategy.py`), writes to SQLite/disk, and exceeds serverless bundle limits (`pandas`, `numpy`, `yfinance`, instrument master JSONs), host the backend separately on a persistent Python server/VPS (Render, Railway, EC2, or a Windows VPS if using MetaTrader 5).
+
+### 1. Deploy Backend (Render / Railway / VPS)
+Set these environment variables on your backend host:
+```env
+DEBUG=False
+SECRET_KEY=your-production-secret-key
+ALLOWED_HOSTS=your-backend-domain.com
+CORS_ALLOW_ALL_ORIGINS=False
+CORS_ALLOWED_ORIGINS=https://your-frontend.vercel.app
+BROKER_ENCRYPTION_KEY=your-fernet-base64-key
+```
+
+### 2. Deploy Frontend on Vercel
+1. Import the GitHub repository in Vercel.
+2. Set **Root Directory** to `frontend`.
+3. Keep Framework Preset as **Create React App** (`npm run build`, output `build`).
+4. Add Environment Variables:
+   - `REACT_APP_API_URL` = `https://your-backend-domain.com` (no trailing slash)
+   - `REACT_APP_GOOGLE_CLIENT_ID` = your Google OAuth Web Client ID (add your Vercel URL to Authorized JavaScript Origins in Google Cloud Console).
+5. Deploy.
 
 ---
 

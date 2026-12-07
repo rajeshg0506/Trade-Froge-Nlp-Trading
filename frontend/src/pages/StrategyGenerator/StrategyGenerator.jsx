@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { generateStrategy } from "../../api/auth";
+import { generateStrategy, BASE_URL } from "../../api/auth";
 import DeploymentConfig from "../../components/deployment/DeploymentConfig";
 import "./StrategyGenerator.css";
 
@@ -377,7 +377,7 @@ export default function StrategyGenerator() {
       console.log("=== SENDING DEPLOY REQUEST ===");
 
       const response = await axios.post(
-        "http://127.0.0.1:8000/api/deploy/deploy/",
+        `${BASE_URL}/api/deploy/deploy/`,
         {
           strategy_path: strategy.strategy_path || undefined,
           python_code: strategy.strategy_path ? undefined : strategy.python_code,

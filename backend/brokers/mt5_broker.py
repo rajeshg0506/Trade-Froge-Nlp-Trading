@@ -1,4 +1,7 @@
-import MetaTrader5 as mt5
+try:
+    import MetaTrader5 as mt5
+except ImportError:
+    mt5 = None
 import pandas as pd
 
 
@@ -39,6 +42,9 @@ class MT5Broker:
     # --------------------------------------------------
 
     def connect(self, credentials=None):
+        if mt5 is None:
+            raise RuntimeError("MetaTrader5 is only supported on Windows.")
+
         if credentials is None:
             credentials = {}
 
@@ -67,7 +73,8 @@ class MT5Broker:
         return self.account_info()
 
     def disconnect(self):
-        mt5.shutdown()
+        if mt5 is not None:
+            mt5.shutdown()
         self.connected = False
 
     # --------------------------------------------------
@@ -75,6 +82,8 @@ class MT5Broker:
     # --------------------------------------------------
 
     def account_info(self):
+        if mt5 is None:
+            raise RuntimeError("MetaTrader5 is only supported on Windows.")
         info = mt5.account_info()
         if info is None:
             raise Exception(f"Unable to fetch account info: {mt5.last_error()}")
