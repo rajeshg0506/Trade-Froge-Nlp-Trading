@@ -1,0 +1,28 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node dependencies & production builds
+node_modules/
+frontend/build/
+dist/
+
+# Databases & logs
+*.sqlite3
+*.db
+logs/
+*.log
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db

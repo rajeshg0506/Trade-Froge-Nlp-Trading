@@ -1,0 +1,50 @@
+{
+    "name": "EMA 20 Price Crossover",
+    "description": "Buy when close price is above the 20-period EMA, sell when close price is below the 20-period EMA. Close opposing positions before opening new ones.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "M5",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

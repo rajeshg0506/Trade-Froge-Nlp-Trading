@@ -1,0 +1,408 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* ── Page ──────────────────────────────────────────────────────────────────── */
+.an-page {
+  font-family: var(--font-inter);
+  color: var(--text-body);
+  min-height: 100vh;
+  background: var(--bg-app);
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────────── */
+.an-hero {
+  background: var(--hero-bg-image) center / cover no-repeat, var(--bg-app);
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.an-hero-img {
+  display: none;
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 40%;
+  filter: var(--hero-img-filter);
+  transition: filter 0.3s ease;
+}
+.an-hero-overlay {
+  position: absolute; inset: 0;
+  background: var(--hero-overlay);
+}
+.an-hero-content {
+  position: relative; z-index: 1;
+  padding: 1.4rem 2.5rem; width: 100%;
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.an-hero-badge {
+  display: inline-block;
+  background: var(--accent-purple-bg); color: var(--accent-purple);
+  border: 1px solid var(--accent-purple-border); border-radius: 100px;
+  padding: 0.25rem 0.8rem; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.06em; margin-bottom: 0.6rem;
+}
+.an-hero-content h1 {
+  font-size: 1.9rem; font-weight: 800; color: var(--text-primary);
+  letter-spacing: -0.03em; margin-bottom: 0.25rem;
+}
+.an-hero-content p { color: var(--text-tertiary); font-size: 0.88rem; }
+
+/* ── Body ──────────────────────────────────────────────────────────────────── */
+.an-body {
+  padding: 2rem 2.5rem 5rem;
+  max-width: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* ── Empty state ───────────────────────────────────────────────────────────── */
+.an-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+}
+.an-empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.an-empty h2   { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+.an-empty p    { color: var(--text-tertiary); font-size: 0.88rem; margin-bottom: 1.75rem; }
+.an-empty-btns { display: flex; gap: 0.85rem; justify-content: center; flex-wrap: wrap; }
+
+/* ── CTA buttons ───────────────────────────────────────────────────────────── */
+.an-cta-btn {
+  background: linear-gradient(135deg, var(--accent-teal-strong), var(--accent-teal));
+  color: var(--ink-on-accent); border: none; border-radius: 9px;
+  padding: 0.72rem 1.4rem; font-size: 0.88rem; font-weight: 700;
+  font-family: var(--font-inter); cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s; white-space: nowrap;
+}
+.an-cta-btn:hover  { opacity: 0.9; }
+.an-cta-btn:active { transform: scale(0.97); }
+.an-cta-btn.outline {
+  background: transparent;
+  border: 1px solid var(--border-color-strong);
+  color: var(--text-secondary);
+}
+.an-cta-btn.outline:hover { background: var(--bg-surface-alt-2); }
+
+/* ── Section ───────────────────────────────────────────────────────────────── */
+.an-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.an-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.an-section-header h2 {
+  font-size: 1.1rem; font-weight: 700; color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.an-section-meta {
+  font-size: 0.75rem; color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+.an-action-link {
+  background: none; border: none; padding: 0;
+  color: var(--accent-teal); font-size: 0.82rem; font-weight: 600;
+  font-family: var(--font-inter); cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.an-action-link:hover { text-decoration: underline; }
+
+/* ── Strategy card ─────────────────────────────────────────────────────────── */
+.an-strategy-card {
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: 16px; padding: 1.5rem;
+  display: flex; justify-content: space-between;
+  gap: 1.5rem; flex-wrap: wrap;
+}
+.an-strategy-left { flex: 1; min-width: 0; }
+.an-strategy-tag {
+  display: inline-block;
+  background: var(--accent-purple-bg); color: var(--accent-purple);
+  border: 1px solid var(--accent-purple-border); border-radius: 100px;
+  padding: 0.2rem 0.7rem; font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 0.6rem;
+}
+.an-strategy-left h3 {
+  font-size: 1.1rem; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 0.35rem; letter-spacing: -0.01em;
+}
+.an-strategy-left p {
+  font-size: 0.83rem; color: var(--text-tertiary); line-height: 1.55;
+}
+
+.an-strategy-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-content: start;
+}
+.an-strategy-detail {
+  display: flex; flex-direction: column; gap: 0.15rem;
+}
+.an-detail-label {
+  font-size: 0.65rem; font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.an-detail-value {
+  font-size: 0.88rem; font-weight: 600; color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* Indicators row */
+.an-indicators-row {
+  display: flex; align-items: center;
+  gap: 0.5rem; flex-wrap: wrap;
+}
+.an-indicators-label {
+  font-size: 0.72rem; color: var(--text-tertiary);
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.an-badge {
+  background: var(--accent-teal-bg); color: var(--accent-teal);
+  border: 1px solid var(--accent-teal-border); border-radius: 100px;
+  padding: 0.2rem 0.65rem; font-size: 0.7rem; font-weight: 600;
+}
+
+/* ── Stats grid ────────────────────────────────────────────────────────────── */
+.an-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.9rem;
+}
+.an-stat-card {
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: 14px; padding: 1.2rem;
+  display: flex; flex-direction: column; gap: 0.25rem;
+}
+.an-stat-icon  { font-size: 1.3rem; margin-bottom: 0.1rem; }
+.an-stat-value {
+  font-size: 1.3rem; font-weight: 800;
+  letter-spacing: -0.02em;
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+.an-stat-label {
+  font-size: 0.72rem; color: var(--text-tertiary);
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.an-stat-sub {
+  font-size: 0.7rem; color: var(--text-muted);
+  margin-top: 0.1rem; line-height: 1.4;
+}
+
+/* ── Chart cards ───────────────────────────────────────────────────────────── */
+.an-chart-card {
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: 16px; padding: 1.5rem;
+}
+.an-chart-header {
+  display: flex; align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.2rem; gap: 1rem; flex-wrap: wrap;
+}
+.an-chart-header h3 {
+  font-size: 0.97rem; font-weight: 700; color: var(--text-primary);
+}
+.an-chart-sub {
+  font-size: 0.75rem; color: var(--text-muted);
+}
+
+/* ── Win/Loss summary beside the split bar chart ───────────────────────────── */
+.an-chart-half { display: flex; flex-direction: column; gap: 1rem; }
+
+.an-wl-summary {
+  display: flex;
+  gap: 1.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-surface-alt);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.an-wl-item {
+  display: flex; align-items: center; gap: 0.65rem;
+}
+.an-wl-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.an-wl-dot.win     { background: var(--accent-teal); }
+.an-wl-dot.loss    { background: var(--accent-red); }
+.an-wl-dot.neutral { background: var(--text-muted); }
+
+.an-wl-item > div {
+  display: flex; flex-direction: column; gap: 0.1rem;
+}
+.an-wl-label {
+  font-size: 0.68rem; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.an-wl-val {
+  font-size: 0.95rem; font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+.an-wl-val.win-val  { color: var(--accent-teal); }
+.an-wl-val.loss-val { color: var(--accent-red); }
+
+/* ── No trades notice ──────────────────────────────────────────────────────── */
+.an-no-trades {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  background: var(--accent-blue-bg); border: 1px solid var(--accent-blue-border);
+  border-radius: 12px; padding: 1rem 1.25rem;
+}
+.an-no-trades span { font-size: 1.1rem; flex-shrink: 0; }
+.an-no-trades p {
+  margin: 0; color: var(--accent-blue);
+  font-size: 0.83rem; line-height: 1.55;
+}
+
+/* ── Prompt card ───────────────────────────────────────────────────────────── */
+.an-prompt-card {
+  display: flex; align-items: center;
+  gap: 1.25rem; flex-wrap: wrap;
+  background: var(--accent-teal-bg);
+  border: 1px solid var(--accent-teal-border);
+  border-radius: 16px; padding: 1.5rem 1.75rem;
+}
+.an-prompt-icon { font-size: 2rem; flex-shrink: 0; }
+.an-prompt-card h3 {
+  font-size: 0.97rem; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+.an-prompt-card p {
+  font-size: 0.82rem; color: var(--text-tertiary); line-height: 1.5;
+}
+.an-prompt-card > div { flex: 1; min-width: 0; }
+/* ── Chart tabs (Per Trade / Monthly toggle) ─────────────────────────────── */
+.an-chart-tabs { display: flex; gap: 0.4rem; }
+.an-chart-tab {
+  background: var(--bg-surface-alt-2); border: 1px solid var(--border-color);
+  border-radius: 7px; padding: 0.35rem 0.85rem;
+  color: var(--text-tertiary); font-size: 0.78rem;
+  font-family: var(--font-inter); cursor: pointer;
+  transition: all 0.15s;
+}
+.an-chart-tab.active {
+  background: var(--accent-teal-bg); border-color: var(--accent-teal-border);
+  color: var(--accent-teal); font-weight: 600;
+}
+
+/* ── Monthly returns heatmap ──────────────────────────────────────────────── */
+.an-heatmap-wrap { overflow-x: auto; }
+.an-heatmap-table {
+  width: 100%; border-collapse: collapse; font-size: 0.75rem;
+  font-family: var(--font-mono);
+}
+.an-heatmap-table th {
+  text-align: center; padding: 0.5rem 0.4rem;
+  color: var(--text-tertiary); font-weight: 600;
+  font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em;
+  font-family: var(--font-inter);
+}
+.an-heatmap-table th:first-child { text-align: left; }
+.an-heatmap-year {
+  text-align: left; padding: 0.5rem 0.6rem;
+  color: var(--text-secondary); font-weight: 700;
+  white-space: nowrap;
+}
+.an-heatmap-cell {
+  text-align: center; padding: 0.55rem 0.3rem;
+  border-radius: 5px; color: var(--text-secondary);
+  font-weight: 600; min-width: 46px;
+}
+.an-heatmap-total {
+  text-align: center; padding: 0.5rem 0.6rem;
+  font-weight: 700; white-space: nowrap;
+}
+.an-heatmap-total.profit { color: var(--accent-teal); }
+.an-heatmap-total.loss   { color: var(--accent-red); }
+.an-heatmap-legend {
+  display: flex; gap: 1.2rem; margin-top: 1rem;
+  font-size: 0.75rem; color: var(--text-tertiary);
+}
+.an-heatmap-legend span { display: flex; align-items: center; gap: 0.4rem; }
+.an-legend-swatch {
+  display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+}
+.an-legend-swatch.pos  { background: color-mix(in srgb, var(--accent-teal) 55%, transparent); }
+.an-legend-swatch.neg  { background: color-mix(in srgb, var(--accent-red) 55%, transparent); }
+.an-legend-swatch.flat { background: var(--bg-surface-alt-2); }
+
+/* ── Strategy score card ──────────────────────────────────────────────────── */
+.an-score-card {
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: 16px; padding: 1.75rem;
+  display: flex; gap: 2rem; flex-wrap: wrap; align-items: center;
+}
+.an-score-main {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.4rem; min-width: 160px;
+}
+.an-score-stars {
+  font-size: 1.3rem; color: var(--accent-amber); letter-spacing: 0.1em;
+}
+.an-score-value {
+  font-size: 2.4rem; font-weight: 800; color: var(--text-primary);
+  font-family: var(--font-mono); letter-spacing: -0.02em;
+}
+.an-score-max {
+  font-size: 1.1rem; color: var(--text-muted); font-weight: 600;
+}
+.an-score-tag {
+  background: var(--accent-teal-bg); color: var(--accent-teal);
+  border: 1px solid var(--accent-teal-border); border-radius: 100px;
+  padding: 0.25rem 0.85rem; font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.an-score-breakdown {
+  flex: 1; min-width: 220px;
+  display: flex; flex-direction: column; gap: 0.15rem;
+}
+.an-score-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 0; border-bottom: 1px solid var(--bg-surface-alt-2);
+  font-size: 0.85rem;
+}
+.an-score-row:last-child { border-bottom: none; }
+.an-score-row span { color: var(--text-tertiary); }
+.an-score-row strong {
+  color: var(--text-primary); font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+/* ── Best / Worst trade highlight card ────────────────────────────────────── */
+.an-highlight-card {
+  display: flex; flex-wrap: wrap;
+  background: var(--bg-surface); border: 1px solid var(--border-color);
+  border-radius: 16px; overflow: hidden;
+}
+.an-highlight-side {
+  flex: 1; min-width: 200px;
+  padding: 1.5rem 1.75rem;
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+.an-highlight-side + .an-highlight-side {
+  border-left: 1px solid var(--border-color);
+}
+.an-highlight-label {
+  font-size: 0.78rem; font-weight: 700; color: var(--text-tertiary);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.an-highlight-value {
+  font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em;
+  font-family: var(--font-mono);
+}
+.an-highlight-meta {
+  font-size: 0.78rem; color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}

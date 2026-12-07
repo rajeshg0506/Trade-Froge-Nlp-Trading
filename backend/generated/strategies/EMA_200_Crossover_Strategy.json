@@ -1,0 +1,52 @@
+{
+    "name": "EMA 200 Crossover Strategy",
+    "description": "Buy when price is above the 200 EMA, sell when price is below the 200 EMA.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<",
+                "logical": "CLOSE_POSITION_IF_REVERSE_SIGNAL"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">",
+                "logical": "CLOSE_POSITION_IF_REVERSE_SIGNAL"
+            }
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "name": "EMA 20 Crossover Strategy",
+    "description": "Buy when the close price is above the 20-period Exponential Moving Average (EMA). Sell when the close price is below the 20-period EMA. This strategy operates on XAUUSD using a 1-day timeframe, with a 1% risk per trade.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

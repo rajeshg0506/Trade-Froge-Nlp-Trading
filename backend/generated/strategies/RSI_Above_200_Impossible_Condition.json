@@ -1,0 +1,30 @@
+{
+    "name": "RSI Above 200 (Impossible Condition)",
+    "description": "Buy when Relative Strength Index (RSI) is above 200. Note: RSI values typically range from 0 to 100. An RSI above 100 is an impossible condition, thus this strategy will never generate an entry signal.",
+    "market": "Stocks",
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "timeframe": "1D",
+    "product_type": "DELIVERY",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "RSI",
+                "operator": ">",
+                "value": 200
+            }
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    },
+    "execution_mode": "paper"
+}

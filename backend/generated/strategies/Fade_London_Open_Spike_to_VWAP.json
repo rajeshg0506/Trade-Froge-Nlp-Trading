@@ -1,0 +1,82 @@
+{
+    "name": "Fade London Open Spike to VWAP",
+    "description": "Identifies a price spike away from VWAP during the London Open session (07:00-09:00 UTC) and attempts to fade the move back towards VWAP. A spike is defined by price moving significantly (1 ATR) beyond VWAP, followed by a reversal candle. Positions are closed when price reaches VWAP.",
+    "market": "Forex",
+    "symbol": "GBPJPY",
+    "timeframe": "M30",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "LONDON_OPEN_TIME",
+                "operator": "IS_TRUE"
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": "<",
+                "compare_indicator": "VWAP"
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": "<",
+                "compare_indicator": "VWAP_LOWER_BAND_1_ATR",
+                "period": 14
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": ">",
+                "compare_indicator": "OPEN"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "LONDON_OPEN_TIME",
+                "operator": "IS_TRUE"
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": ">",
+                "compare_indicator": "VWAP"
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": ">",
+                "compare_indicator": "VWAP_UPPER_BAND_1_ATR",
+                "period": 14
+            },
+            {
+                "logical": "AND",
+                "left": "CLOSE",
+                "operator": "<",
+                "compare_indicator": "OPEN"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "VWAP",
+                "left": "BID",
+                "operator": ">="
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "VWAP",
+                "left": "ASK",
+                "operator": "<="
+            }
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

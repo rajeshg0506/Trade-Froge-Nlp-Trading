@@ -1,0 +1,28 @@
+{
+    "name": "EMA200_Buy_Above",
+    "description": "Buy when the daily close price is above the 200-period Exponential Moving Average.",
+    "market": "Forex",
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "timeframe": "1D",
+    "product_type": "Spot",
+    "entry": {
+        "buy": [
+            "Close > EMA(200)"
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": [
+            "Close < EMA(200)"
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "1%",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

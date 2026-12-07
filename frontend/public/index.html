@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradeForge: NLP-Based Algorithmic Trading Platform</title>
+  <script>
+    // Suppress unhandled third-party cross-origin script errors (e.g. TradingView embed script error)
+    (function() {
+      var preventOverlay = function(e) {
+        if (
+          !e ||
+          e.message === 'Script error.' ||
+          (e.message && String(e.message).includes('Script error')) ||
+          (e.filename && String(e.filename).includes('tradingview')) ||
+          (e.target && e.target.src && String(e.target.src).includes('tradingview'))
+        ) {
+          if (e && typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+          if (e && typeof e.preventDefault === 'function') e.preventDefault();
+          return true;
+        }
+      };
+      window.addEventListener('error', preventOverlay, true);
+      window.addEventListener('unhandledrejection', preventOverlay, true);
+      var oldOnError = window.onerror;
+      window.onerror = function(msg, url) {
+        if (msg === 'Script error.' || (url && String(url).includes('tradingview'))) {
+          return true;
+        }
+        if (typeof oldOnError === 'function') return oldOnError.apply(this, arguments);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>

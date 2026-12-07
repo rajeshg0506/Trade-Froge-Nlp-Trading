@@ -1,0 +1,59 @@
+{
+    "name": "BTCUSD EMA RSI MACD ADX Strategy",
+    "description": "Buy BTCUSD when Price is above EMA 200, RSI is below 30, MACD crosses above the signal line, and ADX is above 25. Exit when Price closes below EMA 200 or RSI is above 70.",
+    "market": "Forex",
+    "symbol": "BTCUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">"
+            },
+            {
+                "logical": "AND",
+                "indicator": "RSI",
+                "operator": "<",
+                "value": 30
+            },
+            {
+                "logical": "AND",
+                "indicator": "MACD",
+                "operator": "BULLISH_CROSS"
+            },
+            {
+                "logical": "AND",
+                "indicator": "ADX",
+                "operator": ">",
+                "value": 25
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<"
+            },
+            {
+                "logical": "OR",
+                "indicator": "RSI",
+                "operator": ">",
+                "value": 70
+            }
+        ],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

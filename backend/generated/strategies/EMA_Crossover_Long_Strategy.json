@@ -1,0 +1,32 @@
+{
+    "name": "EMA Crossover Long Strategy",
+    "description": "Enter a long position when the closing price is above the 200-period Exponential Moving Average (EMA).",
+    "market": "Forex",
+    "exchange": "",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "product_type": "CFD",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "source": "close",
+                "condition": "less_than",
+                "comparison_value": "price"
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "Auto",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

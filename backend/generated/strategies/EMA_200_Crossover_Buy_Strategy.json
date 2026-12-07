@@ -1,0 +1,29 @@
+{
+    "name": "EMA 200 Crossover Buy Strategy",
+    "description": "Buy when the current close price is above the 200-period Exponential Moving Average (EMA). This strategy is long-only. No explicit exit conditions, stop loss, or take profit are set for order execution. Position size is automatically calculated to risk 1% of the account balance per trade, using a conceptual stop loss internally for lot sizing calculations.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

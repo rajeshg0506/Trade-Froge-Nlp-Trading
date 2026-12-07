@@ -1,0 +1,40 @@
+{
+    "name": "Simple EMA 200 Trend Following",
+    "description": "Buy when the price is above the 200-period Exponential Moving Average, and sell when the price is below the 200-period Exponential Moving Average. This strategy aims to capture the long-term trend.",
+    "market": "Forex",
+    "exchange": "",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "product_type": "CFD",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "parameters": {
+                    "period": 200
+                },
+                "condition": "PRICE_ABOVE_INDICATOR"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "parameters": {
+                    "period": 200
+                },
+                "condition": "PRICE_BELOW_INDICATOR"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "Auto",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

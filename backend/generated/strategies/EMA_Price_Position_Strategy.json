@@ -1,0 +1,36 @@
+{
+    "name": "EMA Price Position Strategy",
+    "description": "Buy when price is above EMA 200 and sell when price is below EMA 200.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "M5",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

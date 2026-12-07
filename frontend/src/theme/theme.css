@@ -1,0 +1,260 @@
+/*
+ * Theme variable layer.
+ *
+ * ThemeContext.jsx sets `data-theme="dark"` or `data-theme="light"` on
+ * <html>. Every other CSS file in the project should reference the
+ * variables below (var(--bg-surface), var(--text-primary), etc.) instead of
+ * hardcoded hex/rgba colors — that's what makes the whole app switch
+ * instantly when the mode changes, with zero JS in individual components.
+ *
+ * Import this file exactly once, globally, before any page-level CSS
+ * (e.g. in main.jsx / index.js) so these variables exist before anything
+ * tries to use them.
+ */
+
+:root {
+  --font-inter: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+
+  /* Applied to anything that changes color/background across a theme swap,
+     so the transition looks intentional rather than a flash. */
+  --transition-theme: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, box-shadow 0.2s ease;
+
+  /* Fixed dark "ink" color for text/icons/spinners sitting on the bright
+     teal gradient buttons (.xx-cta-btn, .xx-primary-btn, etc). This is
+     intentionally NOT a per-theme variable — the teal gradient itself
+     stays roughly equally bright in both dark and light mode, so dark ink
+     reads correctly on it either way. Using --bg-app here instead would be
+     wrong: in light mode --bg-app is a light color, which would make
+     button text/spinners nearly invisible against the teal background. */
+  --ink-on-accent: #0a0f0d;
+
+  /* Fixed light text color for headings/subtext that sit directly on the
+     hero image scrims (.xx-hero-content, .auth-visual-content). Those
+     scrims stay dark in BOTH themes on purpose (image legibility), so the
+     text on top of them must also stay fixed light in both themes — using
+     --text-primary there would be wrong, since in light mode that resolves
+     to a dark color and the text would vanish against the dark image. */
+  --text-on-scrim: #ffffff;
+  --text-on-scrim-dim: rgba(255, 255, 255, 0.45);
+  --text-on-scrim-dimmer: rgba(255, 255, 255, 0.3);
+}
+
+/* ── Dark (default) — matches the existing app palette exactly ────────────── */
+[data-theme="dark"] {
+  --bg-app: #0a0c10;
+
+  /* Hero overlay: sits on top of a photo, fades from mostly-transparent at
+     the top to solid at the bottom so heading text stays readable. The
+     photo itself never changes — only this gradient recolors it per theme,
+     which is what lets hero text use normal --text-primary/--text-tertiary
+     instead of a fixed color. */
+  --hero-overlay: linear-gradient(
+    to bottom,
+    rgba(10, 12, 16, 0.3) 0%,
+    rgba(10, 12, 16, 1) 100%
+  );
+
+  /* Branded diagonal overlay used on the auth pages' image panel. */
+  --auth-visual-overlay: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 20, 40, 0.85) 50%,
+    rgba(0, 150, 100, 0.4) 100%
+  );
+  --bg-surface: #111318;
+  --bg-surface-raised: #1a1d26;
+  --bg-surface-alt: rgba(255, 255, 255, 0.03);
+  --bg-surface-alt-2: rgba(255, 255, 255, 0.05);
+
+  --border-color: rgba(255, 255, 255, 0.07);
+  --border-color-strong: rgba(255, 255, 255, 0.15);
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-tertiary: rgba(255, 255, 255, 0.4);
+  --text-muted: rgba(255, 255, 255, 0.3);
+  --text-body: #e8eaf0;
+
+  --accent-teal: #00e5a0;
+  --accent-teal-strong: #00c896;
+  --accent-teal-bg: rgba(0, 229, 160, 0.1);
+  --accent-teal-border: rgba(0, 229, 160, 0.25);
+
+  --accent-purple: #a78bfa;
+  --accent-purple-bg: rgba(167, 139, 250, 0.1);
+  --accent-purple-border: rgba(167, 139, 250, 0.22);
+
+  --accent-red: #ff6b6b;
+  --accent-red-bg: rgba(255, 107, 107, 0.08);
+  --accent-red-border: rgba(255, 107, 107, 0.2);
+
+  --accent-blue: #4f9eff;
+  --accent-blue-bg: rgba(79, 158, 255, 0.06);
+  --accent-blue-border: rgba(79, 158, 255, 0.15);
+
+  --accent-amber: #fbbf24;
+
+  --overlay: rgba(5, 6, 9, 0.72);
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --shadow-glow-teal: 0 8px 28px rgba(0, 229, 160, 0.25);
+
+  /* Distinct from --bg-surface / --bg-surface-raised on purpose — inputs
+     need their own visible tint so a text box reads as "editable" against
+     the card it sits on, not just blend into it. */
+  --input-bg: #1a1d26;
+  --input-bg-focus: rgba(0, 229, 160, 0.06);
+  --input-border: rgba(255, 255, 255, 0.14);
+
+  /* Recolors the (same) hero photo per theme — see --hero-overlay above for
+     the matching gradient. Dark mode: photo as originally shot. */
+  --hero-img-filter: none;
+
+  /* Custom candlestick-chart hero artwork -- a real, distinct SVG per
+     theme (not a filter on one photo). Same underlying chart pattern in
+     both so the brand reads as one consistent asset across pages. */
+  --hero-bg-image: url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%201600%20500%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a0e1a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2312172a%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glowA%22%20cx%3D%2215%25%22%20cy%3D%2220%25%22%20r%3D%2255%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2300e5a0%22%20stop-opacity%3D%220.10%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2300e5a0%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%22glowB%22%20cx%3D%2285%25%22%20cy%3D%2275%25%22%20r%3D%2255%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23a78bfa%22%20stop-opacity%3D%220.10%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23a78bfa%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22softBlur%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%221600%22%20height%3D%22500%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Crect%20width%3D%221600%22%20height%3D%22500%22%20fill%3D%22url%28%23glowA%29%22%2F%3E%3Crect%20width%3D%221600%22%20height%3D%22500%22%20fill%3D%22url%28%23glowB%29%22%2F%3E%3Cline%20x1%3D%220%22%20y1%3D%22125.0%22%20x2%3D%221600%22%20y2%3D%22125.0%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.05%29%22%20stroke-width%3D%221%22%2F%3E%3Cline%20x1%3D%220%22%20y1%3D%22250.0%22%20x2%3D%221600%22%20y2%3D%22250.0%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.05%29%22%20stroke-width%3D%221%22%2F%3E%3Cline%20x1%3D%220%22%20y1%3D%22375.0%22%20x2%3D%221600%22%20y2%3D%22375.0%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.05%29%22%20stroke-width%3D%221%22%2F%3E%3Cline%20x1%3D%2217.4%22%20y1%3D%22233.8%22%20x2%3D%2217.4%22%20y2%3D%22260.1%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%228.7%22%20y%3D%22238.4%22%20width%3D%2217.4%22%20height%3D%2211.6%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%2252.2%22%20y1%3D%22218.2%22%20x2%3D%2252.2%22%20y2%3D%22271.4%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%2243.5%22%20y%3D%22238.4%22%20width%3D%2217.4%22%20height%3D%2214.2%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%2287.0%22%20y1%3D%22219.3%22%20x2%3D%2287.0%22%20y2%3D%22265.8%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%2278.3%22%20y%3D%22225.2%22%20width%3D%2217.4%22%20height%3D%2227.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22121.7%22%20y1%3D%22216.4%22%20x2%3D%22121.7%22%20y2%3D%22266.5%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22113.0%22%20y%3D%22225.2%22%20width%3D%2217.4%22%20height%3D%2226.2%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22156.5%22%20y1%3D%22243.0%22%20x2%3D%22156.5%22%20y2%3D%22296.0%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22147.8%22%20y%3D%22251.4%22%20width%3D%2217.4%22%20height%3D%2226.4%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22191.3%22%20y1%3D%22263.1%22%20x2%3D%22191.3%22%20y2%3D%22294.7%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22182.6%22%20y%3D%22271.9%22%20width%3D%2217.4%22%20height%3D%225.8%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22226.1%22%20y1%3D%22245.6%22%20x2%3D%22226.1%22%20y2%3D%22293.7%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22217.4%22%20y%3D%22249.7%22%20width%3D%2217.4%22%20height%3D%2222.2%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22260.9%22%20y1%3D%22223.0%22%20x2%3D%22260.9%22%20y2%3D%22257.2%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22252.2%22%20y%3D%22234.5%22%20width%3D%2217.4%22%20height%3D%2215.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22295.7%22%20y1%3D%22191.7%22%20x2%3D%22295.7%22%20y2%3D%22240.5%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22287.0%22%20y%3D%22203.1%22%20width%3D%2217.4%22%20height%3D%2231.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22330.4%22%20y1%3D%22180.5%22%20x2%3D%22330.4%22%20y2%3D%22242.4%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22321.7%22%20y%3D%22203.1%22%20width%3D%2217.4%22%20height%3D%2222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22365.2%22%20y1%3D%22183.0%22%20x2%3D%22365.2%22%20y2%3D%22240.9%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22356.5%22%20y%3D%22203.1%22%20width%3D%2217.4%22%20height%3D%2222.0%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22400.0%22%20y1%3D%22158.4%22%20x2%3D%22400.0%22%20y2%3D%22219.2%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22391.3%22%20y%3D%22170.7%22%20width%3D%2217.4%22%20height%3D%2232.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22434.8%22%20y1%3D%22129.7%22%20x2%3D%22434.8%22%20y2%3D%22193.7%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22426.1%22%20y%3D%22147.3%22%20width%3D%2217.4%22%20height%3D%2223.4%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22469.6%22%20y1%3D%22120.0%22%20x2%3D%22469.6%22%20y2%3D%22152.3%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22460.9%22%20y%3D%22139.5%22%20width%3D%2217.4%22%20height%3D%227.8%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22504.3%22%20y1%3D%22129.1%22%20x2%3D%22504.3%22%20y2%3D%22159.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22495.7%22%20y%3D%22139.5%22%20width%3D%2217.4%22%20height%3D%2213.9%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22539.1%22%20y1%3D%22147.2%22%20x2%3D%22539.1%22%20y2%3D%22177.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22530.4%22%20y%3D%22153.4%22%20width%3D%2217.4%22%20height%3D%2213.6%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22573.9%22%20y1%3D%22143.5%22%20x2%3D%22573.9%22%20y2%3D%22179.1%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22565.2%22%20y%3D%22155.5%22%20width%3D%2217.4%22%20height%3D%2211.4%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22608.7%22%20y1%3D%22145.7%22%20x2%3D%22608.7%22%20y2%3D%22195.2%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22600.0%22%20y%3D%22155.5%22%20width%3D%2217.4%22%20height%3D%2215.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22643.5%22%20y1%3D%22141.0%22%20x2%3D%22643.5%22%20y2%3D%22178.3%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22634.8%22%20y%3D%22158.4%22%20width%3D%2217.4%22%20height%3D%2212.2%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22678.3%22%20y1%3D%22133.6%22%20x2%3D%22678.3%22%20y2%3D%22170.7%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22669.6%22%20y%3D%22141.2%22%20width%3D%2217.4%22%20height%3D%2217.2%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22713.0%22%20y1%3D%2289.7%22%20x2%3D%22713.0%22%20y2%3D%22157.4%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22704.3%22%20y%3D%22107.8%22%20width%3D%2217.4%22%20height%3D%2233.4%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22747.8%22%20y1%3D%2270.8%22%20x2%3D%22747.8%22%20y2%3D%22128.9%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22739.1%22%20y%3D%2293.4%22%20width%3D%2217.4%22%20height%3D%2214.4%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22782.6%22%20y1%3D%2288.7%22%20x2%3D%22782.6%22%20y2%3D%22118.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22773.9%22%20y%3D%2293.4%22%20width%3D%2217.4%22%20height%3D%2213.8%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22817.4%22%20y1%3D%2298.5%22%20x2%3D%22817.4%22%20y2%3D%22143.3%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22808.7%22%20y%3D%22107.2%22%20width%3D%2217.4%22%20height%3D%2211.4%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22852.2%22%20y1%3D%2281.3%22%20x2%3D%22852.2%22%20y2%3D%22137.0%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22843.5%22%20y%3D%2292.2%22%20width%3D%2217.4%22%20height%3D%2226.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22887.0%22%20y1%3D%2268.1%22%20x2%3D%22887.0%22%20y2%3D%22109.8%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22878.3%22%20y%3D%2292.2%22%20width%3D%2217.4%22%20height%3D%223.5%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22921.7%22%20y1%3D%2286.3%22%20x2%3D%22921.7%22%20y2%3D%22123.6%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22913.0%22%20y%3D%2295.7%22%20width%3D%2217.4%22%20height%3D%2211.6%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22956.5%22%20y1%3D%2290.4%22%20x2%3D%22956.5%22%20y2%3D%22142.7%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22947.8%22%20y%3D%22107.3%22%20width%3D%2217.4%22%20height%3D%2211.7%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%22991.3%22%20y1%3D%22110.2%22%20x2%3D%22991.3%22%20y2%3D%22148.2%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%22982.6%22%20y%3D%22119.0%22%20width%3D%2217.4%22%20height%3D%223.2%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221026.1%22%20y1%3D%22112.6%22%20x2%3D%221026.1%22%20y2%3D%22127.3%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221017.4%22%20y%3D%22118.6%22%20width%3D%2217.4%22%20height%3D%223.6%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221060.9%22%20y1%3D%22100.8%22%20x2%3D%221060.9%22%20y2%3D%22161.3%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221052.2%22%20y%3D%22118.6%22%20width%3D%2217.4%22%20height%3D%2221.2%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221095.7%22%20y1%3D%22134.4%22%20x2%3D%221095.7%22%20y2%3D%22154.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221087.0%22%20y%3D%22139.8%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221130.4%22%20y1%3D%2292.3%22%20x2%3D%221130.4%22%20y2%3D%22167.0%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221121.7%22%20y%3D%22107.9%22%20width%3D%2217.4%22%20height%3D%2233.8%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221165.2%22%20y1%3D%2278.3%22%20x2%3D%221165.2%22%20y2%3D%22127.8%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221156.5%22%20y%3D%2282.5%22%20width%3D%2217.4%22%20height%3D%2225.4%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221200.0%22%20y1%3D%2252.5%22%20x2%3D%221200.0%22%20y2%3D%2292.4%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221191.3%22%20y%3D%2268.3%22%20width%3D%2217.4%22%20height%3D%2214.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221234.8%22%20y1%3D%2253.5%22%20x2%3D%221234.8%22%20y2%3D%2281.8%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221226.1%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%228.3%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221269.6%22%20y1%3D%2235.0%22%20x2%3D%221269.6%22%20y2%3D%2283.3%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221260.9%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221304.3%22%20y1%3D%2245.0%22%20x2%3D%221304.3%22%20y2%3D%2279.6%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221295.7%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%2211.7%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221339.1%22%20y1%3D%2236.8%22%20x2%3D%221339.1%22%20y2%3D%2282.2%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221330.4%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%2211.7%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221373.9%22%20y1%3D%2242.6%22%20x2%3D%221373.9%22%20y2%3D%2267.4%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221365.2%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221408.7%22%20y1%3D%2244.1%22%20x2%3D%221408.7%22%20y2%3D%2281.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221400.0%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221443.5%22%20y1%3D%2256.0%22%20x2%3D%221443.5%22%20y2%3D%2271.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221434.8%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221478.3%22%20y1%3D%2235.6%22%20x2%3D%221478.3%22%20y2%3D%22110.1%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221469.6%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%2226.8%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221513.0%22%20y1%3D%2252.5%22%20x2%3D%221513.0%22%20y2%3D%2292.1%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221504.3%22%20y%3D%2263.2%22%20width%3D%2217.4%22%20height%3D%2223.6%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221547.8%22%20y1%3D%2235.2%22%20x2%3D%221547.8%22%20y2%3D%2269.1%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221539.1%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%223.2%22%20fill%3D%22%2300e5a0%22%20fill-opacity%3D%220.55%22%20rx%3D%221%22%2F%3E%3Cline%20x1%3D%221582.6%22%20y1%3D%2254.5%22%20x2%3D%221582.6%22%20y2%3D%2280.7%22%20stroke%3D%22%235b6b8c%22%20stroke-opacity%3D%220.42%22%20stroke-width%3D%221.5%22%2F%3E%3Crect%20x%3D%221573.9%22%20y%3D%2260.0%22%20width%3D%2217.4%22%20height%3D%222.0%22%20fill%3D%22%235b6b8c%22%20fill-opacity%3D%220.42%22%20rx%3D%221%22%2F%3E%3Cpolyline%20points%3D%2217.4%2C238.4%2052.2%2C252.5%2087.0%2C225.2%20121.7%2C251.4%20156.5%2C277.7%20191.3%2C271.9%20226.1%2C249.7%20260.9%2C234.5%20295.7%2C203.1%20330.4%2C225.1%20365.2%2C203.1%20400.0%2C170.7%20434.8%2C147.3%20469.6%2C139.5%20504.3%2C153.4%20539.1%2C167.0%20573.9%2C155.5%20608.7%2C170.6%20643.5%2C158.4%20678.3%2C141.2%20713.0%2C107.8%20747.8%2C93.4%20782.6%2C107.2%20817.4%2C118.6%20852.2%2C92.2%20887.0%2C95.7%20921.7%2C107.3%20956.5%2C119.0%20991.3%2C122.2%201026.1%2C118.6%201060.9%2C139.8%201095.7%2C141.7%201130.4%2C107.9%201165.2%2C82.5%201200.0%2C68.3%201234.8%2C60.0%201269.6%2C60.0%201304.3%2C71.7%201339.1%2C60.0%201373.9%2C60.0%201408.7%2C60.0%201443.5%2C60.0%201478.3%2C86.8%201513.0%2C63.2%201547.8%2C60.0%201582.6%2C60.0%22%20fill%3D%22none%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20filter%3D%22url%28%23softBlur%29%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2217.4%2C238.4%2052.2%2C252.5%2087.0%2C225.2%20121.7%2C251.4%20156.5%2C277.7%20191.3%2C271.9%20226.1%2C249.7%20260.9%2C234.5%20295.7%2C203.1%20330.4%2C225.1%20365.2%2C203.1%20400.0%2C170.7%20434.8%2C147.3%20469.6%2C139.5%20504.3%2C153.4%20539.1%2C167.0%20573.9%2C155.5%20608.7%2C170.6%20643.5%2C158.4%20678.3%2C141.2%20713.0%2C107.8%20747.8%2C93.4%20782.6%2C107.2%20817.4%2C118.6%20852.2%2C92.2%20887.0%2C95.7%20921.7%2C107.3%20956.5%2C119.0%20991.3%2C122.2%201026.1%2C118.6%201060.9%2C139.8%201095.7%2C141.7%201130.4%2C107.9%201165.2%2C82.5%201200.0%2C68.3%201234.8%2C60.0%201269.6%2C60.0%201304.3%2C71.7%201339.1%2C60.0%201373.9%2C60.0%201408.7%2C60.0%201443.5%2C60.0%201478.3%2C86.8%201513.0%2C63.2%201547.8%2C60.0%201582.6%2C60.0%22%20fill%3D%22none%22%20stroke%3D%22%2300e5a0%22%20stroke-opacity%3D%220.8%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ── Light ──────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg-app: #EAEFF5;
+
+  --hero-overlay: linear-gradient(
+    to bottom,
+    rgba(234, 239, 245, 0.45) 0%,
+    rgba(234, 239, 245, 0.96) 100%
+  );
+
+  --auth-visual-overlay: linear-gradient(
+    135deg,
+    rgba(234, 239, 245, 0.88) 0%,
+    rgba(218, 226, 236, 0.93) 50%,
+    rgba(234, 239, 245, 0.96) 100%
+  );
+  --bg-surface: #FFFFFF;
+  --bg-surface-raised: #F8FAFC;
+  --bg-surface-alt: #E2E8F0;
+  --bg-surface-alt-2: #CBD5E1;
+
+  --border-color: #94A3B8;
+  --border-color-strong: #64748B;
+
+  --text-primary: #000000;
+  --text-secondary: #0F172A;
+  --text-tertiary: #1E293B;
+  --text-muted: #334155;
+  --text-body: #000000;
+
+  --accent-teal: #047857;
+  --accent-teal-strong: #065F46;
+  --accent-teal-bg: rgba(4, 120, 87, 0.12);
+  --accent-teal-border: rgba(4, 120, 87, 0.4);
+
+  --accent-purple: #6D28D9;
+  --accent-purple-strong: #5B21B6;
+  --accent-purple-bg: rgba(109, 40, 217, 0.12);
+  --accent-purple-border: rgba(109, 40, 217, 0.4);
+
+  --accent-red: #B91C1C;
+  --accent-red-bg: rgba(185, 28, 28, 0.12);
+  --accent-red-border: rgba(185, 28, 28, 0.35);
+
+  --accent-blue: #1D4ED8;
+  --accent-blue-strong: #1E40AF;
+  --accent-blue-bg: rgba(29, 78, 216, 0.12);
+  --accent-blue-border: rgba(29, 78, 216, 0.4);
+
+  --accent-amber: #B45309;
+
+  --overlay: rgba(15, 23, 42, 0.5);
+  --shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.15), 0 4px 12px -2px rgba(15, 23, 42, 0.1);
+  --shadow-glow-teal: 0 4px 16px rgba(4, 120, 87, 0.25);
+
+  --input-bg: #F1F5F9;
+  --input-bg-focus: #FFFFFF;
+  --input-border: #64748B;
+
+  /* This is the actual "different photo for light mode" — brighter,
+     desaturated, slightly blue-shifted, so the same source photo reads as
+     an airy daytime image instead of the moody dark original. Pure CSS,
+     so it's guaranteed to render (no new image URL to fetch or verify). */
+  --hero-img-filter: brightness(1.18) saturate(0.55) contrast(0.94)
+    hue-rotate(-6deg);
+
+  /* The light-mode hero artwork -- same chart shape as dark mode's,
+     recolored for a light background, generated as its own SVG file
+     rather than a filtered copy of the dark one. */
+  --hero-bg-image: url("../assets/trading-hero-light.png");
+}
+
+html,
+body {
+  background: var(--bg-app);
+  transition: var(--transition-theme);
+}
+
+/* ── Shared animations ──────────────────────────────────────────────────────
+   Used across pages via the class names below, so every hero/card/button
+   gets the same motion language instead of each page inventing its own. */
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softPulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-teal-bg);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* Apply to any hero-content wrapper for a gentle entrance on page load. */
+.theme-anim-hero-in {
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Apply to card grids — combine with nth-child delay below for a stagger. */
+.theme-anim-card-in {
+  animation: cardFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.theme-anim-card-in:nth-child(1) { animation-delay: 0.02s; }
+.theme-anim-card-in:nth-child(2) { animation-delay: 0.07s; }
+.theme-anim-card-in:nth-child(3) { animation-delay: 0.12s; }
+.theme-anim-card-in:nth-child(4) { animation-delay: 0.17s; }
+.theme-anim-card-in:nth-child(5) { animation-delay: 0.22s; }
+.theme-anim-card-in:nth-child(6) { animation-delay: 0.27s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-anim-hero-in,
+  .theme-anim-card-in {
+    animation: none;
+  }
+}

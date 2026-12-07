@@ -1,0 +1,59 @@
+{
+    "name": "EMA 200 Gold Strategy",
+    "description": "Buy XAUUSD when price closes above EMA 200 on 5-minute timeframe",
+    "deployment_target": "Python",
+    "python_code": "from binance.client import Client\nimport time\nimport logging\nimport pandas as pd\nfrom datetime import datetime\nfrom binance.enums import *\n\n# Configure logging\nlogging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')\nlogger = logging.getLogger(__name__)\n\n# Binance API credentials - ENTER YOURS HERE\nAPI_KEY = \"YOUR_API_KEY\"\nAPI_SECRET = \"YOUR_API_SECRET\"\n\n# Initialize Binance client\nclient = Client(API_KEY, API_SECRET)\n\n# Trading configuration\nSYMBOL = \"XAUUSDT\"  # Gold/USDT pair on Binance\nTIMEFRAME = Client.KLINE_INTERVAL_5MINUTE\nEMA_PERIOD = 200\nPOSITION_SIZE_PERCENT = 2\nRISK_PER_TRADE = 1\nPAPER_TRADING = True  # Set to False for live trading\nMAX_DAILY_TRADES = 3\nMAX_DAILY_LOSS_PERCENT = 2\n\n# Global state tracking\ndaily_trade_count = 0\ndaily_profit_loss = 0.0\nlast_order_id = None\n\n\ndef get_historical_data(symbol, interval, lookback_candles=500):\n    \"\"\"Fetch historical kline/candle data from Binance\"\"\"\n    try:\n        klines = client.get_klines(symbol=symbol, interval=interval, limit=lookback_candles)\n        df = pd.DataFrame(klines, columns=[\n            'open_time', 'open', 'high', 'low', 'close', 'volume',\n            'close_time', 'quote_asset_volume', 'number_of_trades',\n            'taker_buy_base_volume', 'taker_buy_quote_volume', 'ignore'\n        ])\n        df['close'] = pd.to_numeric(df['close'])\n        df['open'] = pd.to_numeric(df['open'])\n        df['high'] = pd.to_numeric(df['high'])\n        df['low'] = pd.to_numeric(df['low'])\n        df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')\n        return df\n    except Exception as e:\n        logger.error(f\"Error fetching historical data: {e}\")\n        return None\n\n\ndef calculate_ema(data, period):\n    \"\"\"Calculate Exponential Moving Average\"\"\"\n    return data['close'].ewm(span=period, adjust=False).mean()\n\n\ndef get_account_balance():\n    \"\"\"Get account balance for USDT\"\"\"\n    try:\n        account = client.get_account()\n        for balance in account['balances']:\n            if balance['asset'] == 'USDT':\n                return float(balance['free'])\n        return 0.0\n    except Exception as e:\n        logger.error(f\"Error fetching balance: {e}\")\n        return 0.0\n\n\ndef get_position():\n    \"\"\"Get current position quantity for symbol\"\"\"\n    try:\n        account = client.get_account()\n        for position in account['positions']:\n            if position['symbol'] == SYMBOL:\n                return float(position['positionAmt'])\n        return 0.0\n    except Exception as e:\n        logger.error(f\"Error fetching position: {e}\")\n        return 0.0\n\n\ndef calculate_position_size(balance, risk_percent, price):\n    \"\"\"Calculate position size based on risk management\"\"\"\n    risk_amount = balance * (risk_percent / 100)\n    # For simplicity, using 2% of balance for position size\n    position_value = balance * (POSITION_SIZE_PERCENT / 100)\n    quantity = position_value / price\n    # Round to appropriate precision\n    return round(quantity, 3)\n\n\ndef check_market_open():\n    \"\"\"Check if market is open (24/7 for crypto, but validate)\"\"\"\n    # Binance is 24/7, but we can add custom validation if needed\n    return True\n\n\ndef place_order(symbol, side, quantity, order_type=ORDER_TYPE_MARKET):\n    \"\"\"Place order on Binance\"\"\"\n    global last_order_id, daily_trade_count, daily_profit_loss\n    \n    if not check_market_open():\n        logger.info(\"Market closed, skipping order\")\n        return None\n    \n    if PAPER_TRADING:\n        logger.info(f\"[PAPER TRADING] Would place {side} order for {quantity} {symbol}\")\n        # Simulate paper trading\n        daily_trade_count += 1\n        return {\"orderId\": \"paper_order_\" + str(int(time.time())), \"status\": \"PENDING\"}\n    \n    try:\n        order = client.create_order(\n            symbol=symbol,\n            side=side,\n            type=order_type,\n            quantity=quantity\n        )\n        last_order_id = order['orderId']\n        daily_trade_count += 1\n        logger.info(f\"Order placed: {order}\")\n        return order\n    except Exception as e:\n        logger.error(f\"Error placing order: {e}\")\n        return None\n\n\ndef get_order_status(order_id):\n    \"\"\"Get order status from Binance\"\"\"\n    if PAPER_TRADING:\n        return {\"status\": \"FILLED\", \"executedQty\": \"1\", \"cumQty\": \"1\", \"avgPrice\": \"1900.00\"}\n    \n    try:\n        order = client.get_order(symbol=SYMBOL, orderId=order_id)\n        return order\n    except Exception as e:\n        logger.error(f\"Error getting order status: {e}\")\n        return None\n\n\ndef get_current_price(symbol):\n    \"\"\"Get current LTP/price for symbol\"\"\"\n    try:\n        ticker = client.get_symbol_ticker(symbol=symbol)\n        return float(ticker['price'])\n    except Exception as e:\n        logger.error(f\"Error fetching price: {e}\")\n        return None\n\n\ndef reset_daily_counters():\n    \"\"\"Reset daily counters at start of new day\"\"\"\n    global daily_trade_count, daily_profit_loss\n    current_hour = datetime.now().hour\n    current_date = datetime.now().date()\n    \n    if not hasattr(reset_daily_counters, 'last_reset_date'):\n        reset_daily_counters.last_reset_date = current_date\n        return\n    \n    if current_date != reset_daily_counters.last_reset_date:\n        daily_trade_count = 0\n        daily_profit_loss = 0.0\n        reset_daily_counters.last_reset_date = current_date\n        logger.info(\"Daily counters reset\")\n\n\ndef check_risk_limits(balance):\n    \"\"\"Check if we've hit daily risk limits\"\"\"\n    global daily_trade_count, daily_profit_loss\n    \n    if daily_trade_count >= MAX_DAILY_TRADES:\n        logger.warning(f\"Max daily trades reached: {MAX_DAILY_TRADES}\")\n        return False\n    \n    if balance <= 0:\n        logger.warning(\"Insufficient balance\")\n        return False\n    \n    return True\n\n\ndef run_strategy():\n    \"\"\"Main strategy execution function\"\"\"\n    global daily_trade_count, daily_profit_loss\n    \n    logger.info(\"Starting EMA 200 strategy for XAU/USDT\")\n    \n    while True:\n        try:\n            # Reset daily counters if needed\n            reset_daily_counters()\n            \n            # Fetch latest market data\n            df = get_historical_data(SYMBOL, TIMEFRAME, lookback_candles=500)\n            if df is None or len(df) < EMA_PERIOD + 10:\n                logger.warning(\"Insufficient data, waiting...\")\n                time.sleep(60)\n                continue\n            \n            # Calculate EMA\n            df['ema_200'] = calculate_ema(df, EMA_PERIOD)\n            \n            # Get latest values\n            current_price = float(df['close'].iloc[-1])\n            ema_200 = float(df['ema_200'].iloc[-1])\n            prev_price = float(df['close'].iloc[-2])\n            prev_ema = float(df['ema_200'].iloc[-2])\n            \n            # Get account info\n            balance = get_account_balance()\n            position = get_position()\n            \n            logger.info(f\"Price: {current_price:.2f}, EMA200: {ema_200:.2f}, Position: {position}, Balance: {balance:.2f}\")\n            \n            # Check risk limits\n            if not check_risk_limits(balance):\n                time.sleep(60)\n                continue\n            \n            # Strategy Logic: Buy above EMA 200\n            # Entry condition: price crosses above EMA 200\n            if prev_price <= prev_ema and current_price > ema_200 and position <= 0:\n                logger.info(f\"BUY SIGNAL: Price {current_price:.2f} crossed above EMA 200 {ema_200:.2f}\")\n                \n                quantity = calculate_position_size(balance, RISK_PER_TRADE, current_price)\n                if quantity > 0:\n                    order = place_order(SYMBOL, SIDE_BUY, quantity)\n                    if order:\n                        logger.info(f\"Buy order placed: {order}\")\n                        # Wait for order to fill\n                        time.sleep(5)\n                        status = get_order_status(order.get('orderId', 0))\n                        logger.info(f\"Order status: {status}\")\n            \n            # Exit condition: Price crosses below EMA 200 (for taking profit or stopping loss)\n            elif prev_price >= prev_ema and current_price < ema_200 and position > 0:\n                logger.info(f\"EXIT SIGNAL: Price {current_price:.2f} crossed below EMA 200 {ema_200:.2f}\")\n                \n                if not PAPER_TRADING:\n                    quantity = abs(position)\n                    order = place_order(SYMBOL, SIDE_SELL, quantity)\n                    if order:\n                        logger.info(f\"Sell order placed: {order}\")\n                        time.sleep(5)\n                        status = get_order_status(order.get('orderId', 0))\n                        logger.info(f\"Order status: {status}\")\n                else:\n                    logger.info(f\"[PAPER TRADING] Would exit position at {current_price:.2f}\")\n                    daily_profit_loss += (current_price - ema_200) * 10  # Simulated PnL\n            \n            # Wait before next iteration\n            time.sleep(60)  # Check every minute\n            \n        except KeyboardInterrupt:\n            logger.info(\"Strategy stopped by user\")\n            break\n        except Exception as e:\n            logger.error(f\"Error in strategy loop: {e}\")\n            time.sleep(60)\n\n\nif __name__ == \"__main__\":\n    logger.info(\"=\"*50)\n    logger.info(\"EMA 200 Gold Strategy - Starting\")\n    logger.info(f\"Symbol: {SYMBOL}\")\n    logger.info(f\"Timeframe: 5m\")\n    logger.info(f\"EMA Period: {EMA_PERIOD}\")\n    logger.info(f\"Position Size: {POSITION_SIZE_PERCENT}%\")\n    logger.info(f\"Risk Per Trade: {RISK_PER_TRADE}%\")\n    logger.info(f\"Paper Trading: {PAPER_TRADING}\")\n    logger.info(\"=\"*50)\n    \n    run_strategy()",
+    "pine_script": "",
+    "indicators": [
+        {
+            "name": "EMA",
+            "period": 200
+        }
+    ],
+    "timeframes": [
+        "5m"
+    ],
+    "risk_notes": "Entry: Buy when price closes above EMA 200. Exit: Sell when price closes below EMA 200. Position size set to 2% of account balance. Maximum 3 trades per day. Stop loss and take profit not explicitly set - exit is based on EMA 200 cross.",
+    "parameters": {
+        "symbol": "XAUUSDT",
+        "timeframe": "5m",
+        "ema_period": 200,
+        "position_size_percent": 2,
+        "risk_per_trade_percent": 1,
+        "max_daily_trades": 3,
+        "max_daily_loss_percent": 2,
+        "paper_trading": true
+    },
+    "strategy_name": "EMA 200 Gold Strategy",
+    "market": "Forex",
+    "broker": "Python",
+    "symbol": "XAUUSD",
+    "timeframe": "5m",
+    "position_size": "2%",
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "position_size": "2% of account balance"
+    },
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "operator": "price_cross_above"
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "operator": "price_cross_below"
+            }
+        ]
+    }
+}

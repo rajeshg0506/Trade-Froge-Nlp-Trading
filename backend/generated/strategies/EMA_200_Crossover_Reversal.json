@@ -1,0 +1,52 @@
+{
+    "name": "EMA 200 Crossover Reversal",
+    "description": "Buy when the closing price is above the 200-period Exponential Moving Average (EMA). Sell when the closing price is below the 200-period EMA. This strategy implies a reversal: if an opposite signal occurs, the current position is closed and a new one opened.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": "<",
+                "logical": "OR"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "left": "CLOSE",
+                "operator": ">",
+                "logical": "OR"
+            }
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

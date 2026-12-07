@@ -1,0 +1,35 @@
+{
+    "name": "RSI Threshold Strategy",
+    "description": "A daily swing trading strategy that enters a long position when the RSI crosses above the oversold boundary of 30, and exits the position when the RSI crosses below the overbought boundary of 70.",
+    "market": "Indian Stocks",
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "timeframe": "1D",
+    "product_type": "CNC",
+    "entry": {
+        "buy": [
+            "RSI(14) crosses above 30"
+        ],
+        "sell": [
+            {
+                "indicator": "RSI",
+                "period": 14,
+                "operator": ">",
+                "value": 70
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            "RSI(14) crosses below 70"
+        ],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "1%",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

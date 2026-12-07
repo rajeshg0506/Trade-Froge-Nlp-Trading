@@ -1,0 +1,30 @@
+{
+    "name": "RSI 30 Breakout Buy Strategy",
+    "description": "Buy RELIANCE when RSI crosses above 30 on a 1-day timeframe. Risk 1% of capital per trade, with an automatically calculated stop-loss at 1% below entry price. No take-profit is defined.",
+    "market": "Stocks",
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "timeframe": "1D",
+    "product_type": "DELIVERY",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "RSI",
+                "operator": ">",
+                "value": 30
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

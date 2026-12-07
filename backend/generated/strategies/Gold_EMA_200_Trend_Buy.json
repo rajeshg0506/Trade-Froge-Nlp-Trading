@@ -1,0 +1,40 @@
+{
+    "name": "Gold EMA 200 Trend Buy",
+    "description": "Buy Gold futures when the closing price is above the 200-period Exponential Moving Average.",
+    "market": "Commodity",
+    "exchange": "MCX",
+    "symbol": "GOLDM",
+    "timeframe": "1D",
+    "product_type": "NRML",
+    "entry": {
+        "buy": [
+            {
+                "element1": {
+                    "type": "price",
+                    "source": "close"
+                },
+                "comparison": "greater_than",
+                "element2": {
+                    "type": "indicator",
+                    "name": "EMA",
+                    "parameters": {
+                        "source": "close",
+                        "length": 200
+                    }
+                }
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "Auto",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

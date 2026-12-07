@@ -1,0 +1,30 @@
+{
+    "name": "XAUUSD EMA 200 Crossover Buy",
+    "description": "Enter a long position when the current price is trading above the 200-period Exponential Moving Average (EMA).",
+    "market": "Forex",
+    "exchange": "",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "product_type": "CFD",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "comparison": "Price_Above_Indicator"
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "Auto",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "python_code": "",
+    "pine_script": "import ta\n\n//@version=6\nstrategy(\"XAUUSD 200 EMA Strategy\", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=1, commission_type=strategy.commission.percent, commission_value=0.1)\n\n// === INPUTS ===\nemaLength = input.int(200, \"EMA Length\", minval=1)\nriskPercent = input.float(1.0, \"Risk % Per Trade\", minval=0.1, step=0.1)\nstopLossPct = input.float(1.5, \"Stop Loss %\", minval=0.1, step=0.1)\ntakeProfitPct = input.float(3.0, \"Take Profit %\", minval=0.1, step=0.1)\ntrailingStopPct = input.float(1.0, \"Trailing Stop %\", minval=0.1, step=0.1)\n\n// === INDICATORS ===\nema200 = ta.ema(close, emaLength)\n\n// === MARKET HOURS VALIDATION (NY Time) ===\n// Trading only during NY session 9:30 AM to 4:00 PM EST\nhour = hour(time, \"America/New_York\")\nminute = minute(time, \"America/New_York\")\nisMarketOpen = (hour >= 9 and minute >= 30) or hour > 9\nisMarketClose = hour < 16 or (hour == 16 and minute == 0)\nisTradingHours = isMarketOpen and isMarketClose\n\n// === POSITION TRACKING ===\nvar bool inLongPosition = false\nvar bool orderPlacedToday = false\nvar float entryPrice = na\nvar float slPrice = na\nvar float tpPrice = na\n\n// Reset daily trade counter at new day\nnewDay = ta.change(time(\"D\"))\nif newDay\n    orderPlacedToday := false\n    inLongPosition := false\n\n// === ENTRY CONDITIONS ===\npriceAboveEMA = close > ema200\nbullishTrend = priceAboveEMA\n\ntryEntry = priceAboveEMA and not inLongPosition and not orderPlacedToday and isTradingHours\n\nif tryEntry\n    // Calculate position size based on account equity and risk\n    strategy.entry(\"Long_200EMA\", strategy.long, comment=\"Buy above 200 EMA\")\n    entryPrice := close\n    inLongPosition := true\n    orderPlacedToday := true\n    \n    // Set stop loss and take profit\n    slPrice := close * (1 - stopLossPct / 100)\n    tpPrice := close * (1 + takeProfitPct / 100)\n    \n    strategy.exit(\"Exit_SL_TP\", from_entry=\"Long_200EMA\", stop=slPrice, limit=tpPrice, trail_points=close * trailingStopPct / 100)\n\n// === DEBUG PLOTTING ===\nplot(ema200, title=\"200 EMA\", color=color.orange, linewidth=2)\nplotshape(tryEntry, title=\"Buy Signal\", location=location.belowbar, color=color.green, style=shape.triangleup, size=size.small, text=\"BUY\")\n\n// === STRATEGY INFO ===\nif (strategy.position_size > 0)\n    label.delete(strategy.opentrades.id(0))\n\t\n// Display current position status\nvar label statusLabel = label.new(x=bar_index, y=high, text=\"\", style=label.style_label_left, color=color.new(color.black, 85), textcolor=color.white, size=size.tiny)\nlabel.set_xy(statusLabel, bar_index, high)\nlabel.set_text(statusLabel, inLongPosition ? \"Long Position Active\" : \"No Position\")\n\n// === RISK MANAGEMENT SUMMARY ===\nif (strategy.position_size > 0)\n    strategy.risk.max_drawdown(2.0)  // Max 2% daily drawdown\n    strategy.risk.max_open_trades(1) // Max 1 open trade\n    strategy.risk.max_loss(2.0)      // Max 2% loss per trade\n\n// === ALERTS ===\nalertcondition(tryEntry, title=\"Buy Alert\", message=\"Buy signal generated: Price above 200 EMA during market hours\")\nalertcondition(strategy.position_size == 0 and inLongPosition == false, title=\"No Position\", message=\"No active position - Market may be closed or no entry signal\")",
+    "indicators": [],
+    "timeframes": [
+        "15m"
+    ],
+    "risk_notes": "Review before live deployment.",
+    "parameters": {},
+    "strategy_name": "Generated Strategy",
+    "market": "Forex",
+    "broker": "TradingView",
+    "symbol": "XAUUSD",
+    "timeframe": "15m",
+    "position_size": "1%",
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "position_size": "1%"
+    },
+    "entry": {
+        "buy": [],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    }
+}

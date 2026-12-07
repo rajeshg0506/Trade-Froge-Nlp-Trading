@@ -1,0 +1,187 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+.dash-page {
+  font-family: var(--font-inter);
+  color: var(--text-body);
+  min-height: 100vh;
+  background: var(--bg-app);
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.dash-hero {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.dash-hero-img-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.dash-hero-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: var(--hero-img-filter);
+  transition: filter 0.3s ease;
+}
+
+.dash-hero-overlay {
+  position: absolute; inset: 0;
+  background: var(--hero-overlay);
+}
+
+.dash-hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 2.5rem;
+  width: 100%;
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dash-greeting {
+  font-size: 0.85rem;
+  color: var(--accent-teal);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.dash-hero-content h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.3rem;
+}
+
+.dash-sub {
+  color: var(--text-tertiary);
+  font-size: 0.88rem;
+  margin-bottom: 1.2rem;
+}
+
+.dash-hero-btn {
+  background: linear-gradient(135deg, var(--accent-teal-strong), var(--accent-teal));
+  color: var(--ink-on-accent);
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: var(--font-inter);
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  letter-spacing: 0.01em;
+}
+.dash-hero-btn:hover  { transform: translateY(-2px); box-shadow: var(--shadow-glow-teal); }
+.dash-hero-btn:active { transform: scale(0.97) translateY(0); }
+
+/* ── Section ──────────────────────────────────────────────────────────────── */
+.dash-section {
+  padding: 2rem 2.5rem 4rem;
+}
+
+.dash-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.4rem;
+}
+
+/* ── Cards grid ───────────────────────────────────────────────────────────── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.2rem;
+}
+
+.dash-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  animation: cardFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.dash-card:nth-child(1) { animation-delay: 0.02s; }
+.dash-card:nth-child(2) { animation-delay: 0.07s; }
+.dash-card:nth-child(3) { animation-delay: 0.12s; }
+.dash-card:nth-child(4) { animation-delay: 0.17s; }
+.dash-card:nth-child(5) { animation-delay: 0.22s; }
+.dash-card:nth-child(6) { animation-delay: 0.27s; }
+
+.dash-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-teal-border);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), var(--shadow-glow-teal);
+}
+
+.dash-card-img-wrap {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+}
+
+.dash-card-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.dash-card:hover .dash-card-img { transform: scale(1.05); }
+
+.dash-card-img-overlay {
+  position: absolute; inset: 0;
+}
+
+.dash-card-tag {
+  position: absolute;
+  top: 0.75rem; right: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid;
+  border-radius: 100px;
+  padding: 0.2rem 0.6rem;
+}
+
+.dash-card-body {
+  padding: 1.2rem 1.4rem 1.4rem;
+  position: relative;
+}
+
+.dash-card-icon {
+  font-size: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.dash-card-body h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.01em;
+}
+
+.dash-card-body p {
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+  line-height: 1.55;
+  margin-bottom: 0.8rem;
+}
+
+.dash-card-arrow {
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+.dash-card:hover .dash-card-arrow { transform: translateX(4px); }

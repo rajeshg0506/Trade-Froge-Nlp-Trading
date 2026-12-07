@@ -1,0 +1,39 @@
+{
+    "name": "EMA200 Long",
+    "description": "Buy when price closes above the 200-period EMA on daily chart.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 200,
+                "operator": ">",
+                "left": "CLOSE"
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "position_size": "1%"
+    },
+    "python_code": "import MetaTrader5 as mt5\nimport pandas as pd\nimport numpy as np\nimport time\n\n# Initialize MT5 connection\nif not mt5.initialize():\n    raise RuntimeError(f\"MT5 initialization failed, error code = {mt5.last_error()}\")\n\nsymbol = \"XAUUSD\"\ntimeframe = mt5.TIMEFRAME_D1\nlot_size_percent = 0.01  # 1% of account equity per trade\nrisk_percent = 1  # 1% risk per trade\n\n# Helper functions\n\ndef get_candles(sym, tf, n=500):\n    rates = mt5.copy_rates_from_pos(sym, tf, 0, n)\n    if rates is None or len(rates) == 0:\n        raise RuntimeError(\"Failed to retrieve candle data\")\n    df = pd.DataFrame(rates)\n    df['time'] = pd.to_datetime(df['time'], unit='s')\n    return df\n\ndef calculate_ema(series, period):\n    return series.ewm(span=period, adjust=False).mean()\n\ndef get_account_info():\n    info = mt5.account_info()\n    if info is None:\n        raise RuntimeError(\"Unable to get account info\")\n    return info\n\ndef compute_lot_size(equity, risk_percent, stop_loss_pips, price):\n    # Simple risk money calculation\n    risk_money = equity * (risk_percent / 100)\n    # Assuming 1 pip = 0.01 for XAUUSD (adjust as needed)\n    lot = risk_money / (stop_loss_pips * 0.01 * 100000)  # 100k standard lot\n    return max(lot, 0.01)\n\ndef has_open_position(sym, direction):\n    positions = mt5.positions_get(symbol=sym)\n    if positions is None:\n        return False\n    for p in positions:\n        if direction == \"buy\" and p.type == mt5.ORDER_TYPE_BUY:\n            return True\n        if direction == \"sell\" and p.type == mt5.ORDER_TYPE_SELL:\n            return True\n    return False\n\ntry:\n    while True:\n        # Download recent candles\n        df = get_candles(symbol, timeframe)\n        df['EMA200'] = calculate_ema(df['close'], 200)\n        latest = df.iloc[-1]\n        price = latest['close']\n        ema200 = latest['EMA200']\n\n        # Entry condition: price > EMA200\n        if price > ema200 and not has_open_position(symbol, \"buy\"):\n            account = get_account_info()\n            equity = account.equity\n            # For simplicity, use fixed lot size based on percent of equity\n            lot = equity * (lot_size_percent / 100) / price\n            lot = round(lot, 2)\n            request = {\n                \"action\": mt5.TRADE_ACTION_DEAL,\n                \"symbol\": symbol,\n                \"volume\": lot,\n                \"type\": mt5.ORDER_TYPE_BUY,\n                \"price\": mt5.symbol_info_tick(symbol).ask,\n                \"deviation\": 10,\n                \"magic\": 123456,\n                \"comment\": \"EMA200 Long\",\n                \"type_time\": mt5.ORDER_TIME_GTC,\n                \"type_filling\": mt5.ORDER_FILLING_IOC,\n            }\n            result = mt5.order_send(request)\n            if result.retcode != mt5.TRADE_RETCODE_DONE:\n                print(f\"Order send failed, retcode={result.retcode}\")\n            else:\n                print(f\"Buy order executed, ticket={result.order}\")\n        # Sleep until next day candle appears\n        time.sleep(60)\nexcept KeyboardInterrupt:\n    print(\"Interrupted by user\")\nfinally:\n    mt5.shutdown()",
+    "pine_script": "",
+    "indicators": [],
+    "timeframes": [
+        "1D"
+    ],
+    "risk_notes": "Review before live deployment.",
+    "parameters": {},
+    "strategy_name": "EMA200 Long",
+    "broker": "mt5",
+    "position_size": "1%"
+}

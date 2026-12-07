@@ -1,0 +1,36 @@
+{
+    "name": "EMA200 Daily Long",
+    "description": "Buy XAUUSD when the daily close is above the 200\u2011day EMA. Exit when price closes below the EMA.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "entry": {
+        "buy": [
+            "close > ema200"
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [
+            "close < ema200"
+        ],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "position_size": "1%"
+    },
+    "python_code": "import MetaTrader5 as mt5\nimport pandas as pd\nimport numpy as np\nimport time\n\nSYMBOL = \"XAUUSD\"\nTIMEFRAME = mt5.TIMEFRAME_D1\nRISK_PERCENT = 1.0  # percent of equity per trade\n\n# initialize MT5\nif not mt5.initialize():\n    raise RuntimeError(f\"initialize() failed, error code = {mt5.last_error()}\")\n\n# helper to get OHLCV dataframe\n\ndef get_rates(symbol, timeframe, n=500):\n    rates = mt5.copy_rates_from_pos(symbol, timeframe, 0, n)\n    if rates is None:\n        raise RuntimeError(f\"Failed to get rates for {symbol}\")\n    df = pd.DataFrame(rates)\n    df['time'] = pd.to_datetime(df['time'], unit='s')\n    return df\n\n# EMA calculation\n\ndef ema(series, period):\n    return series.ewm(span=period, adjust=False).mean()\n\n# calculate lot size based on risk percent and stop loss distance (ATR based)\n\ndef calculate_lot(symbol, risk_percent, stop_loss_points):\n    account_info = mt5.account_info()\n    equity = account_info.equity\n    risk_amount = equity * risk_percent / 100.0\n    # get contract size and point value\n    symbol_info = mt5.symbol_info(symbol)\n    if not symbol_info.visible:\n        mt5.symbol_select(symbol, True)\n    contract_size = symbol_info.trade_contract_size\n    point = symbol_info.point\n    # lot = risk_amount / (stop_loss_points * point * contract_size)\n    lot = risk_amount / (stop_loss_points * point * contract_size)\n    # round to minimal lot step\n    lot_step = symbol_info.volume_step\n    lot = max(symbol_info.volume_min, min(symbol_info.volume_max, round(lot / lot_step) * lot_step))\n    return lot\n\nwhile True:\n    try:\n        df = get_rates(SYMBOL, TIMEFRAME, 300)\n        df['ema200'] = ema(df['close'], 200)\n        latest = df.iloc[-1]\n        close = latest['close']\n        ema200 = latest['ema200']\n        # check existing positions\n        positions = mt5.positions_get(symbol=SYMBOL)\n        has_long = any(p.type == mt5.ORDER_TYPE_BUY for p in positions) if positions else False\n        # ENTRY CONDITION\n        if close > ema200 and not has_long:\n            # estimate stop loss using 2*ATR(14)\n            df['tr'] = np.maximum(df['high'] - df['low'], np.abs(df['high'] - df['close'].shift()), np.abs(df['low'] - df['close'].shift()))\n            atr = df['tr'].rolling(14).mean().iloc[-1]\n            sl_price = close - 2 * atr\n            tp_price = 0  # no TP defined\n            sl_points = (close - sl_price) / mt5.symbol_info(SYMBOL).point\n            lot = calculate_lot(SYMBOL, RISK_PERCENT, sl_points)\n            request = {\n                \"action\": mt5.TRADE_ACTION_DEAL,\n                \"symbol\": SYMBOL,\n                \"volume\": lot,\n                \"type\": mt5.ORDER_TYPE_BUY,\n                \"price\": mt5.symbol_info_tick(SYMBOL).ask,\n                \"sl\": sl_price,\n                \"tp\": tp_price,\n                \"deviation\": 10,\n                \"magic\": 123456,\n                \"comment\": \"EMA200 Long\",\n                \"type_filling\": mt5.ORDER_FILLING_IOC,\n            }\n            result = mt5.order_send(request)\n            if result.retcode != mt5.TRADE_RETCODE_DONE:\n                print(f\"Order send failed, retcode={result.retcode}\")\n        # EXIT CONDITION\n        if close < ema200 and has_long:\n            # close all long positions\n            for pos in positions:\n                if pos.type == mt5.ORDER_TYPE_BUY:\n                    close_request = {\n                        \"action\": mt5.TRADE_ACTION_DEAL,\n                        \"symbol\": SYMBOL,\n                        \"volume\": pos.volume,\n                        \"type\": mt5.ORDER_TYPE_SELL,\n                        \"position\": pos.ticket,\n                        \"price\": mt5.symbol_info_tick(SYMBOL).bid,\n                        \"deviation\": 10,\n                        \"magic\": 123456,\n                        \"comment\": \"Close EMA200 Long\",\n                        \"type_filling\": mt5.ORDER_FILLING_IOC,\n                    }\n                    close_result = mt5.order_send(close_request)\n                    if close_result.retcode != mt5.TRADE_RETCODE_DONE:\n                        print(f\"Close order failed, retcode={close_result.retcode}\")\n        time.sleep(60)  # check once per minute\n    except Exception as e:\n        print(f\"Error: {e}\")\n        time.sleep(60)\n",
+    "pine_script": "",
+    "indicators": [],
+    "timeframes": [
+        "1D"
+    ],
+    "risk_notes": "Review before live deployment.",
+    "parameters": {},
+    "strategy_name": "EMA200 Daily Long",
+    "broker": "mt5",
+    "position_size": "1%"
+}

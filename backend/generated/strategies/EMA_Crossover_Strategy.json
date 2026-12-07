@@ -1,0 +1,50 @@
+{
+    "name": "EMA Crossover Strategy",
+    "description": "Buy when price is above EMA 20, sell when price is below EMA 20. Positions are closed upon a reverse signal.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "D1",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ]
+    },
+    "exit": {
+        "buy": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": "<"
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "EMA",
+                "period": 20,
+                "left": "CLOSE",
+                "operator": ">"
+            }
+        ]
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}

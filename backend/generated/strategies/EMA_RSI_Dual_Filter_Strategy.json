@@ -1,0 +1,32 @@
+{
+    "name": "EMA RSI Dual Filter Strategy",
+    "description": "Trend-following strategy that triggers BUY when price is above the 200 EMA and RSI is above 30, and triggers SELL when price is below the 200 EMA and RSI is below 70.",
+    "market": "Indian Stocks",
+    "exchange": "NSE",
+    "symbol": "XAUUSD",
+    "timeframe": "1D",
+    "product_type": "CNC",
+    "entry": {
+        "buy": [
+            "Close > EMA(200)",
+            "AND",
+            "RSI(14) > 30"
+        ],
+        "sell": [
+            "Close < EMA(200)",
+            "AND",
+            "RSI(14) < 70"
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "position_size": "1%",
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false
+    }
+}

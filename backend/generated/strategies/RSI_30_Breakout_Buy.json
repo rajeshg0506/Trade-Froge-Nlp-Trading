@@ -1,0 +1,31 @@
+{
+    "name": "RSI 30 Breakout Buy",
+    "description": "Buy RELIANCE when its 1-Day RSI is above 30. Trades are for delivery and managed with a dynamic stop loss.",
+    "market": "Stocks",
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "timeframe": "1D",
+    "product_type": "DELIVERY",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "RSI",
+                "operator": ">",
+                "value": 30
+            }
+        ],
+        "sell": []
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 0,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    },
+    "execution_mode": "paper"
+}

@@ -1,0 +1,34 @@
+{
+    "name": "RSI Simple Strategy",
+    "description": "Buy when RSI is below 30, sell when RSI is above 70.",
+    "market": "Forex",
+    "symbol": "XAUUSD",
+    "timeframe": "M15",
+    "entry": {
+        "buy": [
+            {
+                "indicator": "RSI",
+                "operator": "<",
+                "value": 30
+            }
+        ],
+        "sell": [
+            {
+                "indicator": "RSI",
+                "operator": ">",
+                "value": 70
+            }
+        ]
+    },
+    "exit": {
+        "buy": [],
+        "sell": []
+    },
+    "risk": {
+        "risk_percent": 1,
+        "stop_loss": 300,
+        "take_profit": 0,
+        "trailing_stop": false,
+        "position_size": "Auto"
+    }
+}
